@@ -1,121 +1,74 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import creditSamadhaanLogo from './assets/credit-samadhaan-logo.avif'
+import EMIResult from './components/EMIResult'
+import LoanForm from './components/LoanForm'
+import {
+  calculateEMI,
+  validateLoanInputs,
+} from './utils/calculateEMI'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [loanAmount, setLoanAmount] = useState('2500000')
+  const [interestRate, setInterestRate] = useState('8.5')
+  const [loanTerm, setLoanTerm] = useState('20')
+  const validationErrors = validateLoanInputs({
+    loanAmount,
+    interestRate,
+    loanTerm,
+  })
+  const isValid = Object.keys(validationErrors).length === 0
+  const result = isValid
+    ? calculateEMI(Number(loanAmount), Number(interestRate), Number(loanTerm) * 12)
+    : null
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
+    <main className="app-shell">
+      <header className="site-header">
+        <a className="brand" href="/" aria-label="Credit Samadhaan home">
+          <img className="brand-logo" src={creditSamadhaanLogo} alt="" />
+        </a>
+        <span className="header-note">Plan your next big step</span>
+      </header>
+
+      <section className="calculator-layout" aria-labelledby="page-title">
+        <div className="intro">
+          <span className="eyebrow">LOAN PLANNER</span>
+          <h1 id="page-title">A clearer view of your loan.</h1>
           <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+            Adjust your loan details and see what your monthly payments could
+            look like.
           </p>
+          <div className="intro-note">
+            <span className="note-icon" aria-hidden="true">
+              i
+            </span>
+            <span>Estimate your repayments before you make a decision.</span>
+          </div>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+        <div className="calculator-card">
+          <LoanForm
+            loanAmount={loanAmount}
+            interestRate={interestRate}
+            loanTerm={loanTerm}
+            validationErrors={validationErrors}
+            onLoanAmountChange={setLoanAmount}
+            onInterestRateChange={setInterestRate}
+            onLoanTermChange={setLoanTerm}
+          />
+          <EMIResult
+            loanAmount={Number(loanAmount)}
+            result={result}
+          />
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer className="page-footer">
+        <span>Simple estimates. Smarter planning.</span>
+        <span>Actual loan terms may vary by lender.</span>
+      </footer>
+    </main>
   )
 }
 
